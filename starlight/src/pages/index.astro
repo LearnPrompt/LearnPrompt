@@ -1,4 +1,5 @@
 ---
+import VercelAnalytics from "../components/VercelAnalytics.astro";
 import ProducedByBar from "../components/ProducedByBar.astro";
 import HeroVideoLoader from "../components/HeroVideoLoader.astro";
 import { createOrganizationSchema } from "../lib/seo";
@@ -127,6 +128,7 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
     <meta name="twitter:description" content="用真实项目学习任务拆解、代码交付、Agent 工作流、Skills 与知识沉淀。" />
     <meta name="twitter:image" content={socialImageUrl} />
     <script type="application/ld+json" set:html={serializedHomeSchema} />
+    <VercelAnalytics />
   </head>
   <body>
     <main class="lp-site">

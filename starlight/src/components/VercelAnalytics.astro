@@ -1,0 +1,11 @@
+---
+// Vercel Web Analytics：只在 www.learnprompt.pro（Vercel 构建，BASE_URL 为 /）挂；GitHub Pages 镜像没有 /_vercel。
+const enabled = import.meta.env.BASE_URL === "/";
+---
+
+{enabled && (
+  <>
+    <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script is:inline defer src="/_vercel/insights/script.js"></script>
+  </>
+)}

@@ -204,15 +204,6 @@ export default defineConfig({
           items: [{ autogenerate: { directory: "prompt-engineering" } }],
         },
       ],
-      head: [
-        {
-          tag: "meta",
-          attrs: {
-            name: "learnprompt-build",
-            content: "starlight-migration-no-analytics",
-          },
-        },
-      ],
     }),
     mdx(),
   ],
