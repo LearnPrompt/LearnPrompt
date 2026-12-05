@@ -38,9 +38,10 @@ for (const file of files) {
     assert.ok(!urls.includes(url), `Noindex page is in sitemap: ${route}`);
     continue;
   }
-  // Vercel 构建每页都要挂 Web Analytics（async，不挡页面脚本），GitHub Pages 镜像（带 base）一页都不挂。
-  assert.ok(!/<script defer[^>]*_vercel\/insights/.test(head), `Vercel Analytics must load async on ${route}`);
-  assert.equal(head.includes('src="/_vercel/insights/script.js"'), !base, `Vercel Analytics script ${base ? "must not" : "is missing"} on ${route}`);
+  // Vercel 构建每页都要挂 Web Analytics，GitHub Pages 镜像（带 base）一页都不挂。
+  // 统计脚本必须在 window.load 之后动态插入：写成 <script src> 标签会推迟 load，拖住首屏视频。
+  assert.ok(!/<script\b[^>]*\bsrc="[^"]*_vercel\/insights/.test(head), `Vercel Analytics must be injected after load on ${route}`);
+  assert.equal(head.includes('script.src = "/_vercel/insights/script.js"'), !base, `Vercel Analytics script ${base ? "must not" : "is missing"} on ${route}`);
   indexedUrls.add(url);
   const canonical = links.filter((link) => link.rel === "canonical");
   assert.equal(canonical.length, 1, `Expected one canonical: ${route}`);
