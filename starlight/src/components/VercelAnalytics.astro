@@ -6,6 +6,6 @@ const enabled = import.meta.env.BASE_URL === "/";
 {enabled && (
   <>
     <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-    <script is:inline defer src="/_vercel/insights/script.js"></script>
+    <script is:inline async src="/_vercel/insights/script.js"></script>
   </>
 )}
