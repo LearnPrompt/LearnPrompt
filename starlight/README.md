@@ -59,7 +59,7 @@ npm run build:pages
 
 ## 迁移原则
 
-- 不新增 analytics、telemetry 或广告脚本。
+- 正式站（Vercel 构建）只挂 Vercel Web Analytics，GitHub Pages 镜像不挂；不新增其他 telemetry 或广告脚本。
 - 公开资料只做教程化改写，不全文搬运。
 - 旧 Docusaurus 内容暂不删除，后续逐步迁移、过时标记和重定向。
 - UI 按 `nexu-io/open-design` 的 docs-page / web-prototype / critique 工作流约束实现。
