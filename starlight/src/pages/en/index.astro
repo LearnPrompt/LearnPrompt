@@ -1,4 +1,5 @@
 ---
+import VercelAnalytics from "../../components/VercelAnalytics.astro";
 import "../../styles/home-en.css";
 import ProducedByBar from "../../components/ProducedByBar.astro";
 import HeroVideoLoader from "../../components/HeroVideoLoader.astro";
@@ -149,6 +150,7 @@ const mailSubject = encodeURIComponent("Let's talk about LearnPrompt");
     <meta name="twitter:description" content="Learn task framing, code delivery, agent workflows, Skills, and durable knowledge through real AI projects." />
     <meta name="twitter:image" content={socialImageUrl} />
     <script type="application/ld+json" set:html={serializedHomeSchema} />
+    <VercelAnalytics />
   </head>
   <body>
     <main class="lp-en-site">
