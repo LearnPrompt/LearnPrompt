@@ -12,8 +12,8 @@ export const activeProjects: Project[] = [
   {
     name: "awesome-seedance",
     repo: "LearnPrompt/awesome-seedance",
-    tagline: "证据驱动的 Seedance 2.5 / 2.0 提示语库：1000+ 溯源案例、490+ 跨模型复测、27 套可复用模板与 80+ 可安装视频 Skill，每日同步自 goodcase.ai。",
-    taglineEn: "Evidence-led Seedance 2.5 / 2.0 prompt library: 1000+ source-traced cases, 490+ cross-model retest runs, 27 templates, and 80+ installable AI-video Skills synced daily from goodcase.ai.",
+    tagline: "证据驱动的 Seedance 2.5 / 2.0 提示语库：1000+ 溯源案例、490+ 跨模型复测、27 套模板与 80+ 视频 Skill（下方命令安装配套 GoodCase 查询 Skill）。",
+    taglineEn: "Evidence-led Seedance 2.5 / 2.0 prompt library: 1000+ source-traced cases, 490+ cross-model retests, 27 templates, and 80+ AI-video Skills (command below installs the companion GoodCase lookup Skill).",
     installCmd: "npx skills add LearnPrompt/goodcase --skill goodcase",
     fallbackStars: 2836,
   },
