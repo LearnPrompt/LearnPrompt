@@ -1,3 +1,5 @@
+@import "./motion.css";
+
 * {
   box-sizing: border-box;
 }
@@ -101,6 +103,7 @@ a {
   color: rgba(245, 239, 229, 0.74);
   font-size: 0.86rem;
   text-decoration: none;
+  transition: color var(--lp-motion-fast), background-color var(--lp-motion-fast), transform var(--lp-motion-standard);
 }
 
 .lp-en-links a:hover {
@@ -172,11 +175,11 @@ a {
   font-size: 0.92rem;
   font-weight: 760;
   text-decoration: none;
-  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+  transition: transform var(--lp-motion-standard), border-color var(--lp-motion-fast), background-color var(--lp-motion-fast);
 }
 
 .lp-en-button:hover {
-  transform: translateY(-2px);
+  transform: var(--lp-hover-lift);
   border-color: rgba(245, 239, 229, 0.42);
   background: rgba(255, 255, 255, 0.085);
 }
@@ -331,11 +334,11 @@ a {
   border-bottom: 1px solid rgba(245, 239, 229, 0.12);
   color: inherit;
   text-decoration: none;
-  transition: background 180ms ease, padding 180ms ease;
+  transition: background-color var(--lp-motion-fast), border-color var(--lp-motion-fast);
 }
 
 .lp-en-path-card:hover {
-  padding-inline: 1rem;
+  border-color: rgba(228, 196, 139, 0.4);
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -381,11 +384,11 @@ a {
     radial-gradient(circle at 18% 0%, rgba(228, 196, 139, 0.13), transparent 16rem),
     rgba(255, 255, 255, 0.035);
   text-decoration: none;
-  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+  transition: transform var(--lp-motion-standard), border-color var(--lp-motion-fast), background-color var(--lp-motion-fast);
 }
 
 .lp-en-guide-card:hover {
-  transform: translateY(-4px);
+  transform: var(--lp-hover-lift);
   border-color: rgba(228, 196, 139, 0.35);
   background: rgba(255, 255, 255, 0.055);
 }
@@ -478,6 +481,14 @@ a {
   gap: 1rem;
   padding: 2rem 0 3rem;
   border-top: 1px solid rgba(245, 239, 229, 0.13);
+}
+
+.lp-en-links a:active,
+.lp-en-button:active,
+.lp-en-path-card:active,
+.lp-en-guide-card:active,
+.lp-en-legacy-shot:active {
+  transform: var(--lp-press);
 }
 
 @media (max-width: 980px) {

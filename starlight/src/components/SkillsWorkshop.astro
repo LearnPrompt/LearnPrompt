@@ -1,5 +1,6 @@
 ---
 import VercelAnalytics from "./VercelAnalytics.astro";
+import "../styles/motion.css";
 import ProducedByBar from "./ProducedByBar.astro";
 import { activeProjects, stableProjects, archivedProjects, type Project } from "../data/workshop";
 import { createOrganizationSchema } from "../lib/seo";
@@ -21,11 +22,13 @@ const copy = isEnglish ? {
   nav: "Main navigation", home: "Home", homeLabel: "LearnPrompt home", active: "Active", stable: "Stable", follow: "Follow",
   hero: ["Skill", "Workshop"], activeKicker: "Active · In development", activeTitle: "In development", stableKicker: "Stable · Ready to install", stableTitle: "Ready to use",
   archivedKicker: "Archived", archivedTitle: "Archived projects", article: "Article (Chinese)", copy: "Copy", copied: "Copied",
+  copySuccess: "Install command copied.", copyManual: "Copy the selected install command manually.",
   followKicker: "Follow · WeChat", followTitle: "Find new Skills here first.", followBody: "New Skills launch first on Carl’s AIwarts WeChat account. Scan the code to add Carl and include ‘skill’ in your request.", qrAlt: "Scan this QR code to add Carl on WeChat", wechat: "WeChat",
 } : {
   nav: "主导航", home: "首页", homeLabel: "LearnPrompt 首页", active: "迭代中", stable: "稳定", follow: "公众号",
   hero: ["Skill 工坊", "Skill Workshop"], activeKicker: "Active · 正在打磨", activeTitle: "迭代中 · Active", stableKicker: "Stable · 装上就能用", stableTitle: "稳定可用 · Stable",
   archivedKicker: "Archived · 归档", archivedTitle: "已归档 · Archived", article: "发布文", copy: "复制", copied: "已复制",
+  copySuccess: "已复制安装命令。", copyManual: "请手动复制已选中的安装命令。",
   followKicker: "Follow · 公众号", followTitle: "新 Skill 发布，第一时间在这里。", followBody: "新 Skill 发布，第一时间在公众号「卡尔的AI沃茨」。扫码加我微信，备注 skill。", qrAlt: "扫二维码添加卡尔为微信好友", wechat: "微信",
 };
 const schema = [
@@ -64,9 +67,11 @@ async function fetchStars(project: Project): Promise<number> {
 const withStars = async (projects: Project[]) =>
   Promise.all(projects.map(async (p) => ({ ...p, tagline: isEnglish ? p.taglineEn : p.tagline, stars: await fetchStars(p) })));
 
-const active = await withStars(activeProjects);
-const stable = await withStars(stableProjects);
-const archived = await withStars(archivedProjects);
+const sections = [
+  { id: "active", title: copy.activeTitle, kicker: copy.activeKicker, projects: await withStars(activeProjects) },
+  { id: "stable", title: copy.stableTitle, kicker: copy.stableKicker, projects: await withStars(stableProjects) },
+  { id: "archived", title: copy.archivedTitle, kicker: copy.archivedKicker, projects: await withStars(archivedProjects) },
+].filter(({ id, projects }) => id !== "archived" || projects.length > 0);
 
 const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 ---
@@ -122,75 +127,15 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
         <p class="lp-hero-lede">{isEnglish ? "Build your own tools with AI agents. Every project is open source, installable, and has a story." : "用 AI Agent 造自己的工具——每个项目都开源、可安装、有故事。"}</p>
       </section>
 
-      <section id="active" class="lp-section">
-        <div class="lp-section-head">
-          <p>{copy.activeKicker}</p>
-          <h2>{copy.activeTitle}</h2>
-        </div>
-        <div class="lp-card-grid lp-card-grid-active">
-          {active.map((project) => (
-            <article class="lp-project-card">
-              <header class="lp-project-head">
-                <h3>{project.name}</h3>
-                <span class="lp-star">★ {formatStars(project.stars)}</span>
-              </header>
-              <p class="lp-project-tagline">{project.tagline}</p>
-              <div class="lp-project-actions">
-                <a class="lp-button lp-button-small" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">GitHub ↗</a>
-                {project.articleUrl && (
-                  <a class="lp-button lp-button-small" href={project.articleUrl} hreflang="zh-CN" target="_blank" rel="noreferrer">{copy.article} ↗</a>
-                )}
-              </div>
-              {project.installCmd && (
-                <div class="lp-install">
-                  <code>{project.installCmd}</code>
-                  <button type="button" class="lp-copy" data-copy={project.installCmd} data-copied={copy.copied}>{copy.copy}</button>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="stable" class="lp-section">
-        <div class="lp-section-head">
-          <p>{copy.stableKicker}</p>
-          <h2>{copy.stableTitle}</h2>
-        </div>
-        <div class="lp-card-grid lp-card-grid-stable">
-          {stable.map((project) => (
-            <article class="lp-project-card lp-project-card-compact">
-              <header class="lp-project-head">
-                <h3>{project.name}</h3>
-                <span class="lp-star">★ {formatStars(project.stars)}</span>
-              </header>
-              <p class="lp-project-tagline">{project.tagline}</p>
-              <div class="lp-project-actions">
-                <a class="lp-button lp-button-small" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">GitHub ↗</a>
-                {project.articleUrl && (
-                  <a class="lp-button lp-button-small" href={project.articleUrl} hreflang="zh-CN" target="_blank" rel="noreferrer">{copy.article} ↗</a>
-                )}
-              </div>
-              {project.installCmd && (
-                <div class="lp-install">
-                  <code>{project.installCmd}</code>
-                  <button type="button" class="lp-copy" data-copy={project.installCmd} data-copied={copy.copied}>{copy.copy}</button>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {archived.length > 0 && (
-        <section id="archived" class="lp-section">
+      {sections.map(({ id, title, kicker, projects }) => (
+        <section id={id} class="lp-section">
           <div class="lp-section-head">
-            <p>{copy.archivedKicker}</p>
-            <h2>{copy.archivedTitle}</h2>
+            <p>{kicker}</p>
+            <h2>{title}</h2>
           </div>
-          <div class="lp-card-grid lp-card-grid-stable">
-            {archived.map((project) => (
-              <article class="lp-project-card lp-project-card-compact">
+          <div class:list={["lp-card-grid", id === "active" ? "lp-card-grid-active" : "lp-card-grid-stable"]}>
+            {projects.map((project) => (
+              <article class:list={["lp-project-card", { "lp-project-card-compact": id !== "active" }]}>
                 <header class="lp-project-head">
                   <h3>{project.name}</h3>
                   <span class="lp-star">★ {formatStars(project.stars)}</span>
@@ -198,12 +143,22 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
                 <p class="lp-project-tagline">{project.tagline}</p>
                 <div class="lp-project-actions">
                   <a class="lp-button lp-button-small" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">GitHub ↗</a>
+                  {id !== "archived" && project.articleUrl && (
+                    <a class="lp-button lp-button-small" href={project.articleUrl} hreflang="zh-CN" target="_blank" rel="noreferrer">{copy.article} ↗</a>
+                  )}
                 </div>
+                {id !== "archived" && project.installCmd && (
+                  <div class="lp-install">
+                    <code>{project.installCmd}</code>
+                    <button type="button" class="lp-copy" data-label={copy.copy} data-copy={project.installCmd} data-copied={copy.copied}>{copy.copy}</button>
+                    <span class="lp-copy-status" aria-live="polite" data-success={copy.copySuccess} data-manual={copy.copyManual}></span>
+                  </div>
+                )}
               </article>
             ))}
           </div>
         </section>
-      )}
+      ))}
 
       <section id="follow" class="lp-section lp-follow">
         <div>
@@ -224,22 +179,39 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
     </main>
 
     <script>
-      document.addEventListener("click", (event) => {
-        const target = event.target as HTMLElement | null;
-        const button = target?.closest?.(".lp-copy") as HTMLButtonElement | null;
-        if (!button) return;
-        const text = button.dataset.copy;
-        if (!text || !navigator.clipboard?.writeText) return;
-        navigator.clipboard
-          .writeText(text)
-          .then(() => {
-            const original = button.textContent;
-            button.textContent = button.dataset.copied ?? original;
-            setTimeout(() => {
-              button.textContent = original;
-            }, 1500);
-          })
-          .catch(() => {});
+      const timers = new WeakMap<HTMLButtonElement, number>();
+      document.querySelectorAll<HTMLButtonElement>(".lp-copy").forEach((button) => {
+        const status = button.parentElement!.querySelector<HTMLElement>(".lp-copy-status")!;
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copy!);
+          } catch {
+            window.clearTimeout(timers.get(button));
+            button.textContent = button.dataset.label!;
+            button.classList.remove("is-copied");
+            status.classList.add("manual");
+            status.textContent = status.dataset.manual!;
+            const command = button.parentElement!.querySelector("code")!;
+            const range = document.createRange();
+            range.selectNodeContents(command);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+            return;
+          }
+
+          window.clearTimeout(timers.get(button));
+          button.textContent = button.dataset.copied!;
+          button.classList.add("is-copied");
+          status.classList.remove("manual");
+          status.textContent = status.dataset.success!;
+          timers.set(button, window.setTimeout(() => {
+            button.textContent = button.dataset.label!;
+            button.classList.remove("is-copied");
+            status.textContent = "";
+            timers.delete(button);
+          }, 1500));
+        });
       });
     </script>
   </body>
@@ -347,6 +319,7 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
     color: rgba(245, 239, 229, 0.72);
     font-size: 0.86rem;
     text-decoration: none;
+    transition: color var(--lp-motion-fast), background-color var(--lp-motion-fast), transform var(--lp-motion-standard);
   }
 
   .lp-nav-links a:hover {
@@ -421,7 +394,7 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
   }
 
   .lp-card-grid-active {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .lp-card-grid-stable {
@@ -440,13 +413,17 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
     background:
       radial-gradient(circle at 18% 0%, rgba(228, 196, 139, 0.13), transparent 16rem),
       rgba(255, 255, 255, 0.035);
-    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    transition: transform var(--lp-motion-standard), border-color var(--lp-motion-fast), background-color var(--lp-motion-fast);
   }
 
   .lp-project-card:hover {
-    transform: translateY(-4px);
+    transform: var(--lp-hover-lift);
     border-color: rgba(228, 196, 139, 0.35);
     background: rgba(255, 255, 255, 0.055);
+  }
+
+  .lp-project-card:has(:focus-visible) {
+    border-color: #caa86f;
   }
 
   .lp-project-card-compact {
@@ -510,11 +487,11 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
     font-size: 0.92rem;
     font-weight: 760;
     text-decoration: none;
-    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    transition: transform var(--lp-motion-standard), border-color var(--lp-motion-fast), background-color var(--lp-motion-fast);
   }
 
   .lp-button:hover {
-    transform: translateY(-2px);
+    transform: var(--lp-hover-lift);
     border-color: rgba(245, 239, 229, 0.42);
     background: rgba(255, 255, 255, 0.085);
   }
@@ -527,6 +504,7 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
 
   .lp-install {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     border: 1px solid rgba(245, 239, 229, 0.13);
@@ -557,13 +535,33 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
     font-size: 0.74rem;
     font-weight: 700;
     cursor: pointer;
-    transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+    transition: transform var(--lp-motion-standard), border-color var(--lp-motion-fast), background-color var(--lp-motion-fast), color var(--lp-motion-fast);
   }
 
   .lp-copy:hover {
     color: #fffaf0;
     border-color: rgba(228, 196, 139, 0.45);
     background: rgba(255, 255, 255, 0.085);
+  }
+
+  .lp-copy.is-copied {
+    border-color: #caa86f;
+    color: #fff2c8;
+    background: #473a28;
+  }
+
+  .lp-copy-status:not(.manual) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lp-copy-status.manual {
+    flex-basis: 100%;
+    color: #fff2c8;
+    font-size: 0.8rem;
   }
 
   .lp-follow {
@@ -621,6 +619,13 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
     text-decoration: none;
   }
 
+  .lp-nav-links a:active,
+  .lp-button:active,
+  .lp-copy:active,
+  .lp-project-card:active {
+    transform: var(--lp-press);
+  }
+
   @media (max-width: 980px) {
     .lp-nav {
       align-items: flex-start;
@@ -635,10 +640,6 @@ const formatStars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : St
     .lp-section-head,
     .lp-follow {
       grid-template-columns: 1fr;
-    }
-
-    .lp-card-grid-active {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .lp-card-grid-stable {

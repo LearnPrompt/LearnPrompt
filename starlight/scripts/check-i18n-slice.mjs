@@ -316,6 +316,26 @@ for (const marker of [
   }
 }
 
+for (const [home, route, source] of [
+  [chineseHome, "/", chineseSourceDirectory],
+  [englishHome, "/en/", translatedDirectory],
+]) {
+  const section = home.match(/<section\b[^>]*\bid="paths"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  const cards = anchorsIn(section || "");
+  if (!cards.length) throw new Error(`Missing learning paths on ${route}`);
+  for (const { href, text } of cards) {
+    const prefix = withExpectedBase(route);
+    if (!href?.startsWith(prefix)) throw new Error(`Unexpected learning path URL: ${href}`);
+    const directory = href.slice(prefix.length).split("/")[0];
+    const files = await collectSourceFiles(join(source, directory));
+    const count = files.filter((file) => !/(?:^|[\\/])index\.mdx?$/.test(file)).length;
+    const unit = route === "/" ? "篇" : count === 1 ? "guide" : "guides";
+    if (!new RegExp(`\\b${count} ${unit} ·`).test(text)) {
+      throw new Error(`Incorrect guide count for ${href}: expected "${count} ${unit}" from ${directory}`);
+    }
+  }
+}
+
 const chineseSample = await readFile(routeFile("/start-here/"), "utf8");
 if (!/<html[^>]*lang="zh-CN"/.test(chineseSample)) {
   throw new Error("Chinese root sample is not lang=zh-CN");

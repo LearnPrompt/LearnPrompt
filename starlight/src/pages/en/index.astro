@@ -4,6 +4,8 @@ import "../../styles/home-en.css";
 import ProducedByBar from "../../components/ProducedByBar.astro";
 import HeroVideoLoader from "../../components/HeroVideoLoader.astro";
 import { createOrganizationSchema } from "../../lib/seo";
+import "../../styles/motion.css";
+import { getLearningPaths } from "../../data/learning-paths";
 import { countGuides } from "../../lib/content-stats";
 const guideCount = await countGuides("en");
 
@@ -28,64 +30,7 @@ const homeSchema = [
 ];
 const serializedHomeSchema = JSON.stringify(homeSchema).replaceAll("</", "<\\/");
 
-const paths = [
-  {
-    index: "01",
-    title: "AI Coding",
-    href: "/en/ai-coding/",
-    body: "Turn an idea into a task, inspect the diff, run the checks, and complete one reusable delivery loop.",
-    meta: "5 guides · core workflow",
-  },
-  {
-    index: "02",
-    title: "Claude Code",
-    href: "/en/claude-code/",
-    body: "Work inside a real local project, then grow from project rules into Skills and multi-agent collaboration.",
-    meta: "8 guides · local projects",
-  },
-  {
-    index: "03",
-    title: "Codex",
-    href: "/en/codex/",
-    body: "Choose where the work should run before deciding between CLI, IDE, desktop, and Cloud.",
-    meta: "6 guides · execution & review",
-  },
-  {
-    index: "04",
-    title: "Agent Engineering",
-    href: "/en/agent-engineering/",
-    body: "Debug unreliable agents through instructions, constraints, memory, feedback, and orchestration.",
-    meta: "6 guides · harness",
-  },
-  {
-    index: "05",
-    title: "Agent Skills",
-    href: "/en/agent-skills/",
-    body: "Package a repeated workflow into a Skill with explicit triggers, inputs, steps, and verification.",
-    meta: "7 guides · reusable workflows",
-  },
-  {
-    index: "06",
-    title: "Loop Engineering",
-    href: "/en/loop-engineering/five-moves/",
-    body: "Leave state, evidence, and the next action behind so the following session can continue cleanly.",
-    meta: "1 guide · continuous loop",
-  },
-  {
-    index: "07",
-    title: "Obsidian AI",
-    href: "/en/obsidian-ai/",
-    body: "Use Markdown and Git to build a knowledge workbench an agent can read, maintain, and hand off.",
-    meta: "5 guides · knowledge workbench",
-  },
-  {
-    index: "08",
-    title: "Hermes / OpenClaw",
-    href: "/en/agent-frameworks/hermes-learning-loop/",
-    body: "Understand how persistent agents move messages, write memory, use Skills, and consume a budget.",
-    meta: "3 guides · agent frameworks",
-  },
-];
+const paths = await getLearningPaths("en");
 
 const featured = [
   [
@@ -214,7 +159,7 @@ const mailSubject = encodeURIComponent("Let's talk about LearnPrompt");
         </div>
         <div>
           <span>02</span>
-          <strong>8 practice tracks</strong>
+          <strong>{paths.length} practice tracks</strong>
           <p>Choose an entry point by the work in front of you instead of reading the whole site in order.</p>
         </div>
         <div>
@@ -231,21 +176,21 @@ const mailSubject = encodeURIComponent("Let's talk about LearnPrompt");
 
       <section id="paths" class="lp-en-section lp-en-paths">
         <div class="lp-en-section-head">
-          <p>8 Tracks · {guideCount} Tutorials</p>
+          <p>{paths.length} Tracks · {guideCount} Tutorials</p>
           <h2 class="lp-en-heading-lines">
             <span>Start where</span>
             <span>your work is stuck.</span>
           </h2>
         </div>
         <div class="lp-en-path-list">
-          {paths.map((path) => (
+          {paths.map((path, index) => (
             <a class="lp-en-path-card" href={withBase(path.href)}>
-              <span>{path.index}</span>
+              <span>{String(index + 1).padStart(2, "0")}</span>
               <div>
                 <h3>{path.title}</h3>
                 <p>{path.body}</p>
               </div>
-              <em>{path.meta}</em>
+              <em>{path.count} {path.count === 1 ? "guide" : "guides"} · {path.topic}</em>
             </a>
           ))}
         </div>

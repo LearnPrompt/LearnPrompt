@@ -1,15 +1,4 @@
 ---
-// Wraps Starlight's built-in PageFrame to inject the cross-fleet
-// "produced by" strip above the fixed site header on every docs page.
-//
-// Starlight's header/sidebar are `position: fixed` starting at the
-// viewport top, so simply rendering the bar before them isn't enough —
-// the fixed elements would paint over it. The global overrides below push
-// them down by exactly the bar's height (kept in sync with
-// ProducedByBar.astro's `--lp-produced-by-height` fallback of 2.25rem).
-// This block only ships on pages that render PageFrame (Starlight docs
-// pages) — the three hand-built pages under src/pages/ don't use a fixed
-// header, so they don't need this and aren't affected by it.
 import Default from "@astrojs/starlight/components/PageFrame.astro";
 import ProducedByBar from "./ProducedByBar.astro";
 
@@ -23,27 +12,49 @@ const { lang } = Astro.locals.starlightRoute;
   <slot />
 </Default>
 
-<style>
-  :global(:root) {
-    --lp-produced-by-height: 2.25rem;
+<style is:global>
+  @media screen {
+    html:root {
+      --lp-docs-header-bottom: calc(var(--lp-produced-bar-height) + var(--sl-nav-height));
+      scroll-padding-top: calc(var(--lp-docs-header-bottom) + var(--sl-mobile-toc-height) + 1.5rem);
+    }
+
+    body > .lp-produced-by {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: var(--sl-z-index-navbar);
+      background-color: var(--sl-color-bg-nav);
+      color: var(--sl-color-text);
+    }
+
+    .page > .header {
+      inset-block-start: var(--lp-produced-bar-height);
+    }
+
+    starlight-menu-button button {
+      top: calc(var(--lp-produced-bar-height) + (var(--sl-nav-height) - var(--sl-menu-button-size)) / 2);
+    }
+
+    .sidebar-pane {
+      inset-block-start: var(--lp-docs-header-bottom);
+    }
+
+    .main-frame {
+      padding-top: calc(var(--lp-docs-header-bottom) + var(--sl-mobile-toc-height));
+    }
+
+    mobile-starlight-toc nav {
+      top: calc(var(--lp-docs-header-bottom) - 1px);
+    }
+
+    mobile-starlight-toc .dropdown {
+      max-height: calc(85vh - var(--lp-docs-header-bottom) - var(--sl-mobile-toc-height));
+    }
   }
-  :global(.header) {
-    inset-block-start: var(--lp-produced-by-height) !important;
-  }
-  :global(.sidebar-pane) {
-    inset-block-start: calc(
-      var(--sl-nav-height) + var(--lp-produced-by-height)
-    ) !important;
-  }
-  :global(.main-frame) {
-    padding-top: calc(
-      var(--sl-nav-height) + var(--sl-mobile-toc-height) +
-        var(--lp-produced-by-height)
-    ) !important;
-  }
-  :global(mobile-starlight-toc nav) {
-    top: calc(
-      var(--sl-nav-height) + var(--lp-produced-by-height) - 1px
-    ) !important;
+
+  @media screen and (min-width: 72rem) {
+    .right-sidebar {
+      padding-top: var(--lp-docs-header-bottom);
+    }
   }
 </style>

@@ -3,6 +3,8 @@ import VercelAnalytics from "../components/VercelAnalytics.astro";
 import ProducedByBar from "../components/ProducedByBar.astro";
 import HeroVideoLoader from "../components/HeroVideoLoader.astro";
 import { createOrganizationSchema } from "../lib/seo";
+import "../styles/motion.css";
+import { getLearningPaths } from "../data/learning-paths";
 import { countGuides } from "../lib/content-stats";
 const guideCount = await countGuides("");
 const base = import.meta.env.BASE_URL === "/" ? "" : import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -26,64 +28,7 @@ const homeSchema = [
 ];
 const serializedHomeSchema = JSON.stringify(homeSchema).replaceAll("</", "<\\/");
 
-const paths = [
-  {
-    index: "01",
-    title: "AI 编程入门",
-    href: "/ai-coding/",
-    body: "先做一个小任务。一张任务卡、一份 diff、一次验收，够你跑完第一轮。",
-    meta: "5 篇 · 第一次交付",
-  },
-  {
-    index: "02",
-    title: "Claude Code",
-    href: "/claude-code/",
-    body: "拿本地项目练手：先学会给规则，再处理长会话、Skills 和多 Agent。",
-    meta: "8 篇 · 本地项目",
-  },
-  {
-    index: "03",
-    title: "Codex",
-    href: "/codex/",
-    body: "工作要在哪里跑？先选 CLI、IDE、桌面或 Cloud，再谈权限和审查。",
-    meta: "6 篇 · 执行与审查",
-  },
-  {
-    index: "04",
-    title: "Agent 工程",
-    href: "/agent-engineering/",
-    body: "Agent 总是跑偏，就沿着指令、约束、记忆、反馈和编排一层层查。",
-    meta: `${await countGuides("", "agent-engineering")} 篇 · Harness`,
-  },
-  {
-    index: "05",
-    title: "Agent Skills",
-    href: "/agent-skills/",
-    body: "同一套流程做了三次，可以考虑写成 Skill。先把触发条件和验收补齐。",
-    meta: "7 篇 · 可复用流程",
-  },
-  {
-    index: "06",
-    title: "Loop Engineering",
-    href: "/loop-engineering/five-moves/",
-    body: "一次任务跑完后，留下状态、验收结果和下一步。下一轮才能接得上。",
-    meta: "1 篇 · 持续循环",
-  },
-  {
-    index: "07",
-    title: "Obsidian AI",
-    href: "/obsidian-ai/",
-    body: "目录怎么放、索引怎么写、项目怎么交接，都落到 Markdown 和 Git 里。",
-    meta: "5 篇 · 知识工作台",
-  },
-  {
-    index: "08",
-    title: "Hermes / OpenClaw",
-    href: "/agent-frameworks/hermes-learning-loop/",
-    body: "长驻 Agent 会读写什么、消息怎么走、每月花多少，都需要一笔笔算清。",
-    meta: "3 篇 · Agent 框架",
-  },
-];
+const paths = await getLearningPaths("");
 
 const featured = [
   ["从自然语言需求到可运行 MVP", "/ai-coding/natural-language-to-mvp/", "先写输入、输出、失败态和验收。少一个，任务都可能做偏。"],
@@ -187,7 +132,7 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
         </div>
         <div>
           <span>02</span>
-          <strong>8 条路径</strong>
+          <strong>{paths.length} 条路径</strong>
           <p>按你正在做的事选入口，不要求顺序读完整站。</p>
         </div>
         <div>
@@ -204,21 +149,21 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
 
       <section id="paths" class="lp-section lp-paths">
         <div class="lp-section-head">
-          <p>8 Tracks · {guideCount} Tutorials</p>
+          <p>{paths.length} Tracks · {guideCount} Tutorials</p>
           <h2 class="lp-heading-lines">
             <span>你现在卡在哪，</span>
             <span>就从哪一页开始。</span>
           </h2>
         </div>
         <div class="lp-path-list">
-          {paths.map((path) => (
+          {paths.map((path, index) => (
             <a class="lp-path-card" href={withBase(path.href)}>
-              <span>{path.index}</span>
+              <span>{String(index + 1).padStart(2, "0")}</span>
               <div>
                 <h3>{path.title}</h3>
                 <p>{path.body}</p>
               </div>
-              <em>{path.meta}</em>
+              <em>{path.count} 篇 · {path.topic}</em>
             </a>
           ))}
         </div>
@@ -384,6 +329,7 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
     color: rgba(245, 239, 229, 0.72);
     font-size: 0.86rem;
     text-decoration: none;
+    transition: color var(--lp-motion-fast), background-color var(--lp-motion-fast), transform var(--lp-motion-standard);
   }
 
   .lp-nav-links a:hover {
@@ -463,11 +409,11 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
     font-size: 0.92rem;
     font-weight: 760;
     text-decoration: none;
-    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    transition: transform var(--lp-motion-standard), border-color var(--lp-motion-fast), background-color var(--lp-motion-fast);
   }
 
   .lp-button:hover {
-    transform: translateY(-2px);
+    transform: var(--lp-hover-lift);
     border-color: rgba(245, 239, 229, 0.42);
     background: rgba(255, 255, 255, 0.085);
   }
@@ -622,11 +568,11 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
     border-bottom: 1px solid rgba(245, 239, 229, 0.12);
     color: inherit;
     text-decoration: none;
-    transition: background 180ms ease, padding 180ms ease;
+    transition: background-color var(--lp-motion-fast), border-color var(--lp-motion-fast);
   }
 
   .lp-path-card:hover {
-    padding-inline: 1rem;
+    border-color: rgba(228, 196, 139, 0.4);
     background: rgba(255, 255, 255, 0.04);
   }
 
@@ -671,11 +617,11 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
       radial-gradient(circle at 18% 0%, rgba(228, 196, 139, 0.13), transparent 16rem),
       rgba(255, 255, 255, 0.035);
     text-decoration: none;
-    transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    transition: transform var(--lp-motion-standard), border-color var(--lp-motion-fast), background-color var(--lp-motion-fast);
   }
 
   .lp-guide-card:hover {
-    transform: translateY(-4px);
+    transform: var(--lp-hover-lift);
     border-color: rgba(228, 196, 139, 0.35);
     background: rgba(255, 255, 255, 0.055);
   }
@@ -768,6 +714,14 @@ const mailSubject = encodeURIComponent("想和 LearnPrompt 聊聊");
 
   .lp-footer a {
     text-decoration: none;
+  }
+
+  .lp-nav-links a:active,
+  .lp-button:active,
+  .lp-path-card:active,
+  .lp-guide-card:active,
+  .lp-legacy-shot:active {
+    transform: var(--lp-press);
   }
 
   @media (max-width: 980px) {
