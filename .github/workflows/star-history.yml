@@ -28,13 +28,13 @@ jobs:
         run: python3 scripts/star_history.py
 
       - name: Guard against partial chart
-        # If any repo fetch failed the SVG has fewer than 4 lines — keep
+        # If any repo fetch failed the SVG has fewer than 5 lines — keep
         # the previous good chart instead of clobbering it.
         run: |
           LINES=$(python3 -c "import re;print(len(re.findall('<polyline', open('assets/star-history.svg').read())))")
           echo "polylines: $LINES"
-          if [ "$LINES" -lt 4 ]; then
-            echo "Partial chart ($LINES/4 lines) — reverting, keeping previous SVG."
+          if [ "$LINES" -lt 5 ]; then
+            echo "Partial chart ($LINES/5 lines) — reverting, keeping previous SVG."
             git checkout -- assets/star-history.svg
           fi
 
