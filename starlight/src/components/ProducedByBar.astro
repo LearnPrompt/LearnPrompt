@@ -27,7 +27,7 @@ const links = [
 ];
 ---
 
-<div class="lp-produced-by" style={`--lp-produced-by-height: 2.25rem`}>
+<div class="lp-produced-by">
   <div class="lp-produced-by-track">
     <span class="lp-produced-by-label">{label}</span>
     <span class="lp-produced-by-current">LearnPrompt</span>
@@ -52,16 +52,23 @@ const links = [
 </div>
 
 <style>
-  /* Fixed, single-line height so PageFrame.astro can push the Starlight
-     fixed header down by an exact, known amount (--lp-produced-by-height).
-     Content that doesn't fit scrolls horizontally instead of wrapping,
-     which would otherwise make the bar's height unpredictable. */
+  :global(:root) {
+    --lp-produced-bar-height: 2.25rem;
+  }
+
+  @media (max-width: 30rem) {
+    :global(:root) {
+      --lp-produced-bar-height: 2rem;
+    }
+  }
+
   .lp-produced-by {
     display: flex;
     align-items: center;
-    height: var(--lp-produced-by-height, 2.25rem);
+    box-sizing: border-box;
+    height: var(--lp-produced-bar-height);
     width: 100%;
-    padding-inline: 1.5rem;
+    padding-inline: clamp(0.75rem, 3vw, 1.5rem);
     color: color-mix(in srgb, currentColor 62%, transparent);
     background: color-mix(in srgb, currentColor 5%, transparent);
     border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
@@ -100,6 +107,11 @@ const links = [
     color: inherit;
     text-decoration: none;
     border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  }
+
+  .lp-produced-by-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
 
   .lp-produced-by-link:hover {

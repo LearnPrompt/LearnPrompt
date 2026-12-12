@@ -1,0 +1,25 @@
+:root {
+  --lp-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lp-motion-fast: 150ms var(--lp-easing);
+  --lp-motion-standard: 180ms var(--lp-easing);
+  --lp-hover-lift: translateY(-2px);
+  --lp-press: translateY(1px);
+}
+
+:is(.lp-site, .lp-en-site) :is(a, button):focus-visible {
+  outline: 2px solid #ffe2a2;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lp-hover-lift: none;
+    --lp-press: none;
+  }
+
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -19,13 +19,14 @@ import urllib.request
 from datetime import datetime, timezone
 
 REPOS = [
+    "LearnPrompt/awesome-seedance",
     "LearnPrompt/LearnPrompt",
     "LearnPrompt/ai-news-radar",
-    "LearnPrompt/luban-skill",
     "LearnPrompt/humanize-ppt",
+    "LearnPrompt/luban-skill",
 ]
 
-COLORS = ["#1B365D", "#b4533a", "#147968", "#a67413"]
+COLORS = ["#c2410c", "#1B365D", "#b4533a", "#a67413", "#147968"]
 
 OUTPUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                       "assets", "star-history.svg")

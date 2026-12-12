@@ -23,18 +23,19 @@ jobs:
           # The built-in GITHUB_TOKEN cannot read other repos' stargazers
           # ("Resource not accessible by integration"). Set a classic PAT
           # with public_repo read as STAR_HISTORY_TOKEN to enable weekly
-          # auto-refresh across all four repos.
+          # auto-refresh across all tracked repos.
           GITHUB_TOKEN: ${{ secrets.STAR_HISTORY_TOKEN || secrets.GITHUB_TOKEN }}
         run: python3 scripts/star_history.py
 
       - name: Guard against partial chart
-        # If any repo fetch failed the SVG has fewer than 4 lines — keep
-        # the previous good chart instead of clobbering it.
+        # If any repo fetch failed the SVG has fewer lines than scripts/star_history.py REPOS —
+        # keep the previous good chart instead of clobbering it.
         run: |
+          EXPECTED=$(python3 -c "import importlib.util; s=importlib.util.spec_from_file_location('sh','scripts/star_history.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(len(m.REPOS))")
           LINES=$(python3 -c "import re;print(len(re.findall('<polyline', open('assets/star-history.svg').read())))")
-          echo "polylines: $LINES"
-          if [ "$LINES" -lt 4 ]; then
-            echo "Partial chart ($LINES/4 lines) — reverting, keeping previous SVG."
+          echo "polylines: $LINES/$EXPECTED"
+          if [ "$LINES" -lt "$EXPECTED" ]; then
+            echo "Partial chart ($LINES/$EXPECTED lines) — reverting, keeping previous SVG."
             git checkout -- assets/star-history.svg
           fi
 
