@@ -189,6 +189,12 @@ backlog_not_now: 这一版明确不做的三件事
 
 可观察的完成标准：如果 `acceptance` 那一行你写不出一条能跑的命令，说明需求还没冻结——先补它，别急着交给 Agent。这时你面对的是范围问题，不是模型或工具的选择问题。
 
+### 补充练习：把「做个 AI 海报站」缩成一张可印的海报
+
+用一家虚构咖啡店来检验任务卡。输入是一张授权的拿铁照片、准确商品名、价格和成品规格。目标是让店主通过一个入口交图、看到海报草稿并下载。验收时同时对照原图、店主确认的文字与印刷尺寸。上传格式错误、额度不足和生成失败应有明确提示。价格和商标失真时人工确认再交付。
+
+先用一个客户任务写成功和失败信号，等店主愿意自助做第二张，再把多工具导航、批量商品和 API 接入放入下一轮。见 [品牌双站、试用和订单分账图文](https://github.com/AceDataCloud/Docs/blob/main/zh-Hans/use-cases/branded-ai-business-guide.mdx)，由示例平台 Ace Data Cloud 团队编写，付款数字是教学算例。
+
 ## 来源与延伸阅读
 
 - [Anthropic：Effective harnesses for long-running agents](https://www.anthropic.com/engineering/harness-design-long-running-apps)（一手工程实践：先约定 done、用硬阈值验收、实现与评审分离）
