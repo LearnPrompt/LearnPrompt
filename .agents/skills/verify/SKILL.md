@@ -1,10 +1,11 @@
 ---
 name: verify
-description: "Check changes to LearnPrompt end-to-end by running a full Docusaurus production build (which validates MDX syntax, JSX components, frontmatter, and internal links) and checking trilingual/bilingual route integrity. Use before shipping any content or code change."
+description: "Check changes to LearnPrompt (Astro Starlight) end-to-end by running the production build and all four CI route/i18n/SEO gates inside starlight/, plus previewing changed pages. Run before shipping any content or code change."
 user-invocable: true
 ---
 
-Run everything from the repository root:
-1. Full build & link gate: `npm run build` (must exit 0; Docusaurus hard-fails on broken internal links or malformed MDX/JSX).
-2. Break-test edited MDX/UI pages: verify frontmatter fields, code block fences, image asset paths, and mobile + desktop rendering on `npm run serve` if layout/theme components changed.
-3. Report the exact command run and build result. If `npm run build` fails or warns on broken links, fix all reported paths before claiming done.
+Run everything from `starlight/` inside the repository checkout:
+1. Production build & 4 CI gates:
+   `cd starlight && npm run build && npm run check:i18n && npm run check:legacy-redirects && npm run check:legacy-topic-seo && npm run check:seo`
+2. Break-test edited MDX/UI pages on `npm run preview`: verify bilingual (`en` / `zh`) routes, code block copyability, image paths, mobile (`390x844`) + desktop layouts, and dark/light themes with zero console errors.
+3. Report the exact commands run and outputs. If any build or check script fails, fix all reported errors before claiming done.
